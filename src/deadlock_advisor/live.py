@@ -191,44 +191,63 @@ def _merge(latest: dict[int, "Player"], p: "Player") -> bool:
 def watch_roster(api: DeadlockApi, match_id: int, account_id: int,
                  on_change: Callable[[Roster], None],
                  duration_s: float = 300, check_every_s: float = 3.0,
-                 should_continue: Callable[[], bool] = lambda: True) -> None:
+                 should_continue: Callable[[], bool] = lambda: True,
+                 min_players: int = 12, retry_wait_s: float = 2.0) -> None:
     """Call `on_change` whenever a hero, team or lane changes (lane swaps in the ~30 s prep
     window), until every lane is locked or `duration_s` runs out. The match was already
     spectated, so deadlock-api serves it from cache and this does not count against the
     spectate limit. In practice the Valve relay delay is longer than the swap window, so
-    the first read is usually already locked and this returns right away."""
+    the first read is usually already locked and this returns right away.
+
+    A dropped connection is retried (the players seen so far are kept): giving up on the
+    first hiccup left the page with a stale lane build. `min_players` is how many players
+    must be known before reporting (a match can have fewer than 12 after a leaver)."""
     latest: dict[int, Player] = {}
-    last_sig = None
-    last_check = time.time()
+    state = {"sig": None, "last_check": time.time()}
     end = time.time() + duration_s
-    try:
-        for event, data in api.stream_sse("/v1/matches/demo/live/query",
-                                          {"match_id": match_id, "query": ROSTER_SQL}, timeout=60):
-            if event in ("error", "end") or not should_continue() or time.time() > end:
-                break
-            p = _row_to_player(data)
-            if p is not None:
-                _merge(latest, p)
-            if time.time() - last_check < check_every_s or len(latest) < 12:
-                continue
-            last_check = time.time()
-            # lane_locked too: lanes often lock without any swap, and the page must learn that
-            sig = tuple(sorted((x.account_id, x.hero_id, x.team, x.lane, x.lane_locked)
-                               for x in latest.values()))
-            if sig == last_sig:
-                continue
-            last_sig = sig
-            # the first snapshot is reported too: it may already differ from the initial read.
-            # The caller decides whether anything relevant (its lane) changed.
-            try:
-                roster = _build_roster(match_id, list(latest.values()), account_id)
-                on_change(roster)
-            except ApiError:
-                continue
-            if roster.lanes_locked:
-                break  # lanes are final from here on
-    except (ApiError, OSError):
-        pass  # best effort: the first recommendation is already on screen
+    failures = 0
+
+    def stop() -> bool:
+        return time.time() > end or not should_continue()
+
+    while not stop() and failures < 5:
+        finished = False
+        try:
+            for event, data in api.stream_sse("/v1/matches/demo/live/query",
+                                              {"match_id": match_id, "query": ROSTER_SQL}, timeout=60):
+                if event == "error" or stop():
+                    raise ApiError("watch stopped")
+                if event == "end":
+                    finished = True
+                    break
+                p = _row_to_player(data)
+                if p is not None:
+                    _merge(latest, p)
+                    failures = 0
+                if time.time() - state["last_check"] < check_every_s or len(latest) < min_players:
+                    continue
+                state["last_check"] = time.time()
+                # lane_locked too: lanes often lock without any swap, and the page must learn that
+                sig = tuple(sorted((x.account_id, x.hero_id, x.team, x.lane, x.lane_locked)
+                                   for x in latest.values()))
+                if sig == state["sig"]:
+                    continue
+                state["sig"] = sig
+                # the first snapshot is reported too: it may already differ from the initial read.
+                # The caller decides whether anything relevant (its lane) changed.
+                try:
+                    roster = _build_roster(match_id, list(latest.values()), account_id)
+                    on_change(roster)
+                except ApiError:
+                    continue
+                if roster.lanes_locked:
+                    return  # lanes are final from here on
+        except (ApiError, OSError):
+            failures += 1
+        if finished:
+            return
+        if not stop():
+            time.sleep(retry_wait_s)  # the stream dropped: reconnect
 
 
 def fetch_roster(api: DeadlockApi, match_id: int, account_id: int,

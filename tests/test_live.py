@@ -91,3 +91,36 @@ def test_bot_match_keeps_bots_and_is_not_street_brawl():
     assert len(r.players) == 12 and r.game_mode == "normal"
     assert len({p.account_id for p in r.players}) == 12
     assert r.me.account_id == ME
+
+
+class DroppingApi:
+    """First connection dies half way (before the lane swap), the second one has the swap."""
+    def __init__(self):
+        self.calls = 0
+
+    def stream_sse(self, path, params, timeout=0):
+        self.calls += 1
+        if self.calls == 1:
+            for r in LOBBY:
+                yield "message", r
+            raise OSError("connection reset")
+        for r in SWAP:
+            yield "message", r
+        yield "end", {}
+
+
+def test_watch_roster_reconnects_after_a_dropped_stream():
+    seen = []
+    api = DroppingApi()
+    watch_roster(api, 1, ME, seen.append, check_every_s=0, retry_wait_s=0)
+    assert api.calls == 2
+    assert sorted(p.hero_id for p in seen[-1].lane_enemies) == [67, 76]
+
+
+def test_build_key_follows_enemies_outside_my_lane():
+    from deadlock_advisor.app import _lane_key
+    from deadlock_advisor.live import Player, _build_roster
+    ps = [Player(i, 10 + i, i % 2, (1, 4, 6)[i % 3]) for i in range(12)]
+    before = _lane_key(_build_roster(1, ps, 0))
+    ps[3].hero_id = 99   # an enemy in another lane picks something else
+    assert _lane_key(_build_roster(1, ps, 0)) != before

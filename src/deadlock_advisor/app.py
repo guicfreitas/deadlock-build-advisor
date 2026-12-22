@@ -17,8 +17,10 @@ from .logwatch import ConsoleLogWatcher, LogEvent
 
 
 def _lane_key(roster: Roster) -> tuple:
-    """What the lane build depends on: my hero and the enemy heroes in my lane."""
-    return roster.me.hero_id, tuple(sorted(p.hero_id for p in roster.lane_enemies))
+    """What the build depends on: my hero, the enemy heroes in my lane and the whole enemy team
+    (a hero outside my lane that changes alters the counters of the full build)."""
+    return (roster.me.hero_id, tuple(sorted(p.hero_id for p in roster.lane_enemies)),
+            tuple(sorted(p.hero_id for p in roster.enemies)))
 
 
 class AppState:
@@ -246,7 +248,8 @@ class Advisor:
 
         try:
             watch_roster(self.api, match_id, account, on_change,
-                         duration_s=self.lane_watch_s, should_continue=lambda: self._still_current(match_id))
+                         duration_s=self.lane_watch_s, min_players=len(roster.players),
+                         should_continue=lambda: self._still_current(match_id))
         finally:
             if self._still_current(match_id):  # done watching: whatever we have is final
                 snap = self.state.snapshot().get("roster") or {}
