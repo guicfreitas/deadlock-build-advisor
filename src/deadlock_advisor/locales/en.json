@@ -271,5 +271,13 @@
   "sp.max": "every bonus reached",
   "sp.hint": "Souls spent on each item type give a stat bonus; the big jump is at 4,800. Selling an item loses what it added. Numbers assume you buy the whole build above.",
   "cl.spikes": "The build now shows the stat bonuses you get from what you spend on Weapon, Spirit and Vitality, and how many souls are missing for the 4.8k spike.",
-  "cl.lane_swaps": "The build now keeps up when someone swaps lanes or an enemy hero changes, even if the connection to the match drops for a moment."
+  "cl.lane_swaps": "The build now keeps up when someone swaps lanes or an enemy hero changes, even if the connection to the match drops for a moment.",
+  "cb.title": "Popular builds",
+  "cb.sub": "win rate of builds other players made",
+  "cb.unnamed": "Unnamed build",
+  "cb.wr": "{wr}% win rate · {n} matches",
+  "cb.lobby": "items average {n} pp against these enemies",
+  "cb.hint": "The win rate is for all matches with that build. The number on each item is its win rate against the enemies of this match. You can hide this card in Settings.",
+  "set.build_winrates": "Show win rates of popular builds",
+  "cl.community": "New card with the best published builds for your hero: the build's win rate and each item's win rate against your enemies. You can turn it off in Settings."
 }

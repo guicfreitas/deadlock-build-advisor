@@ -112,6 +112,14 @@
       <div id="lane-items" class="items"></div>
     </section>
 
+    <section id="community" class="card hidden">
+      <details>
+        <summary><h2><span data-i18n="cb.title"></span> <small data-i18n="cb.sub"></small></h2></summary>
+        <div id="cb-list"></div>
+        <p class="hint" data-i18n="cb.hint"></p>
+      </details>
+    </section>
+
     <section id="full" class="card hidden">
       <details open>
         <summary><h2><span data-i18n="full.title"></span> <small data-i18n="full.sub"></small></h2></summary>
@@ -163,6 +171,7 @@
           <label><span data-i18n="set.lane_budget"></span>
             <input name="engine.lane_budget" type="number" min="1000" max="12000" step="100"></label>
           <label class="check"><input name="overlay" type="checkbox"> <span data-i18n="set.overlay"></span></label>
+          <label class="check"><input name="show_build_winrates" type="checkbox"> <span data-i18n="set.build_winrates"></span></label>
           <label class="check"><input name="auto_update" type="checkbox"> <span data-i18n="set.auto_update"></span></label>
           <label class="check"><input name="sound" type="checkbox"> <span data-i18n="set.sound"></span></label>
           <label class="check"><input name="respawn_alerts" type="checkbox"> <span data-i18n="set.respawn"></span></label>

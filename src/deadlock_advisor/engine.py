@@ -445,4 +445,5 @@ class Recommender:
             # every scored item's lift vs this lobby (pp): lets mid-match counters pick the
             # best answer for this hero, not just any item that fits the threat
             "item_lift": {str(i): round(s.lift * 100, 2) for i, s in full_scores.items()},
+            "item_wr": {str(i): round(s.wr * 100, 1) for i, s in full_scores.items()},
         }
