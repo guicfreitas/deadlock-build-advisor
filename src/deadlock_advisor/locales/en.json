@@ -257,5 +257,19 @@
   "cl.title": "What's new",
   "cl.ok": "Got it",
   "cl.bot_match": "Bot matches work now: the app no longer mistakes them for Street Brawl and builds for your hero as usual.",
-  "cl.changelog": "A card like this one tells you what changed after each update."
+  "cl.changelog": "A card like this one tells you what changed after each update.",
+  "sp.title": "Stat bonuses",
+  "sp.weapon": "Weapon",
+  "sp.spirit": "Spirit",
+  "sp.vitality": "Vitality",
+  "sp.b_weapon": "+{n}% weapon damage",
+  "sp.b_spirit": "+{n} spirit power",
+  "sp.b_vitality": "+{n}% bonus health",
+  "sp.now": "{invested} souls → {bonus}",
+  "sp.next": "{missing} more souls for {at}: {bonus}",
+  "sp.next_spike": "{missing} more souls for the 4.8k spike: {bonus}",
+  "sp.max": "every bonus reached",
+  "sp.hint": "Souls spent on each item type give a stat bonus; the big jump is at 4,800. Selling an item loses what it added. Numbers assume you buy the whole build above.",
+  "cl.spikes": "The build now shows the stat bonuses you get from what you spend on Weapon, Spirit and Vitality, and how many souls are missing for the 4.8k spike.",
+  "cl.lane_swaps": "The build now keeps up when someone swaps lanes or an enemy hero changes, even if the connection to the match drops for a moment."
 }

@@ -11,6 +11,7 @@ from . import __version__
 from .config import Config, remember
 
 ENTRIES: list[dict] = [
+    {"id": "2026-12-22", "items": ["lane_swaps", "spikes"]},
     {"id": "2026-12-21", "items": ["bot_match", "changelog"]},
 ]
 

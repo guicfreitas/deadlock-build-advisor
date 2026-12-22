@@ -110,6 +110,20 @@ function renderAbilities(order) {
   grid.innerHTML = head + rows;
 }
 
+// investment bonuses: what the whole build gives per item type, and how far the next step is
+function renderSpikes(sp) {
+  $("#spikes").innerHTML = !sp ? "" : ["weapon", "spirit", "vitality"].map((slot) => {
+    const x = sp[slot];
+    const next = x.next
+      ? T(x.next.at === 4800 ? "sp.next_spike" : "sp.next", { missing: x.next.missing, at: x.next.at, bonus: T("sp.b_" + slot, { n: x.next.bonus }) })
+      : T("sp.max");
+    const close = x.next && x.next.at === 4800 && x.next.missing <= 1200 ? " close" : "";
+    return `<div class="spike ${slot}${close}"><b>${esc(T("sp." + slot))}</b>
+      <span>${esc(T("sp.now", { invested: x.invested, bonus: T("sp.b_" + slot, { n: x.bonus }) }))}</span>
+      <span class="hint">${esc(next)}</span></div>`;
+  }).join("");
+}
+
 function renderUpdate(u) {
   if (u?.current) $("#app-version").textContent = `v${u.current}`;
   const show = u && (u.available || u.state === "downloading" || u.state === "installing" || u.state === "error");
@@ -202,6 +216,7 @@ function render(s) {
   $("#lane-items").innerHTML = rec.lane_build.map(itemHtml).join("");
   $("#mid-items").innerHTML = rec.full_build.mid.map(itemHtml).join("");
   $("#late-items").innerHTML = rec.full_build.late.map(itemHtml).join("");
+  renderSpikes(rec.spikes?.full);
   $("#enemy-list").innerHTML = rec.enemies.map((e) => `<div class="enemy">${heroHtml(e)}
       <div class="counters">${e.counters.map(itemHtml).join("") || '<span class="hint">${esc(T("enemies.none"))}</span>'}</div></div>`).join("");
 }

@@ -22,7 +22,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from . import abilities, lane_rules
+from . import abilities, lane_rules, spikes
 from .api import DeadlockApi
 from .i18n import t
 
@@ -437,6 +437,8 @@ class Recommender:
                         for e in enemy_ids],
             "lane_build": lane_views,
             "lane_cost": self.spent(lane_views),
+            "spikes": {"lane": spikes.summarize(lane_views),
+                       "full": spikes.summarize(lane_views + full_views["mid"] + full_views["late"])},
             "full_build": full_views,
             "ability_order": res["abilities"],
             "settings": {"lane_window_min": round(lw / 60, 1), "filters": f},
