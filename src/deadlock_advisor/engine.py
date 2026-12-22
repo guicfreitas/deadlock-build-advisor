@@ -22,7 +22,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from . import abilities, lane_rules
+from . import abilities, lane_rules, spikes
 from .api import DeadlockApi
 from .i18n import t
 
@@ -437,10 +437,13 @@ class Recommender:
                         for e in enemy_ids],
             "lane_build": lane_views,
             "lane_cost": self.spent(lane_views),
+            "spikes": {"lane": spikes.summarize(lane_views),
+                       "full": spikes.summarize(lane_views + full_views["mid"] + full_views["late"])},
             "full_build": full_views,
             "ability_order": res["abilities"],
             "settings": {"lane_window_min": round(lw / 60, 1), "filters": f},
             # every scored item's lift vs this lobby (pp): lets mid-match counters pick the
             # best answer for this hero, not just any item that fits the threat
             "item_lift": {str(i): round(s.lift * 100, 2) for i, s in full_scores.items()},
+            "item_wr": {str(i): round(s.wr * 100, 1) for i, s in full_scores.items()},
         }

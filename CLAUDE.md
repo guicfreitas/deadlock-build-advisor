@@ -110,3 +110,18 @@
 - Python's default urllib User-Agent gets HTTP 403: always go through `DeadlockApi`.
 - `counters.py` maps enemy items (by class_name) to threats and answers; the stats API can't
   condition on enemy items, only heroes. The answer is picked by `rec["item_lift"]`.
+
+## Added 2026-12-21/22
+- Bots (bot matches) have `m_steamID` 0: `live._account_of` gives them a negative id from team+hero.
+  Before that they were dropped and a few humans looked like a 4v4 Street Brawl (issue #1). Not yet
+  verified in a real bot match.
+- `watch_roster` reconnects when the stream drops (keeps the players seen) and `app._lane_key` includes
+  the whole enemy team, so a hero change outside my lane also redoes the build.
+- `spikes.py`: investment bonuses per item type (weapon / spirit / vitality) from the wiki table
+  (deadlock.wiki/Deadlock_items); not in any API. Shown under the full build (`rec["spikes"]`).
+- `community.py`: top published builds by shrunk win rate (`/v1/analytics/hero-build-stats` + `/v1/builds`).
+  The API cannot filter a build's win rate by enemy heroes, so the per-lobby number is each item's
+  `item_wr`/`item_lift` from our own scoring. Setting `show_build_winrates` (live) turns the card off.
+- `changelog.py`: "What's new" card; add an entry at the top of `ENTRIES` (+ `cl.*` texts) for anything
+  a player will notice. `CONTRIBUTING.md` and the PR template are in the repo.
+

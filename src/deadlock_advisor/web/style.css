@@ -85,6 +85,15 @@ code { color: var(--dim); font-size: 11px; word-break: break-all; }
 .ab-cell.on { background: var(--spirit); color: #160c22; }
 .ab-cell.on.t0 { background: #5a4a7a; color: var(--fg); }
 .ab-cell.on.t3 { background: var(--acc); color: var(--acc-ink); }
+.cb { padding: 8px 10px; border-radius: 6px; background: var(--card2); margin-bottom: 8px; }
+.cb-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 6px; }
+.cb-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.cb-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 6px 2px 2px; border-radius: 4px; background: var(--card); }
+.cb-item img { width: 20px; height: 20px; border-radius: 3px; }
+.spikes { display: grid; gap: 6px; margin-bottom: 6px; }
+.spike { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 6px 10px; border-radius: 6px; background: var(--card2); }
+.spike b { min-width: 70px; }
+.spike.close { outline: 1px solid var(--acc); }
 .changelog { border-color: var(--acc); }
 .cl-head { margin-bottom: 8px; }
 .changelog ul { margin: 4px 0 10px; padding-left: 20px; }

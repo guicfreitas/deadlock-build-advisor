@@ -53,3 +53,10 @@ def test_changelog_card_shows_until_dismissed(tmp_path):
     changelog.mark_seen(cfg)
     assert changelog.pending(cfg) is None
     assert changelog.pending(load_config(tmp_path / "config.json")) is None   # survives a restart
+
+
+def test_build_winrates_setting_is_live_and_defaults_on(tmp_path):
+    cfg, _ = _cfg(tmp_path)
+    assert cfg.show_build_winrates is True
+    res = config.update_settings(cfg, {"show_build_winrates": False})
+    assert not res["errors"] and res["restart"] == [] and cfg.show_build_winrates is False

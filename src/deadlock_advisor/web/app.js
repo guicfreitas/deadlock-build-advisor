@@ -110,6 +110,35 @@ function renderAbilities(order) {
   grid.innerHTML = head + rows;
 }
 
+// published builds with their win rates (hidden when the setting is off or nothing came back)
+function renderCommunity(list) {
+  const box = $("#community");
+  box.classList.toggle("hidden", !list?.length);
+  if (!list?.length) return;
+  $("#cb-list").innerHTML = list.map((b) => {
+    const edge = b.lobby_lift == null ? "" : T("cb.lobby", { n: (b.lobby_lift > 0 ? "+" : "") + b.lobby_lift });
+    const items = b.items.map((it) => `<span class="cb-item ${esc(it.slot)}" title="${esc(it.name)}"><img src="${esc(it.image)}" alt="">${esc(it.name)}${
+      it.wr != null ? ` <b class="${it.lift > 0 ? "pos" : it.lift < 0 ? "neg" : ""}">${it.wr}%</b>` : ""}</span>`).join("");
+    return `<div class="cb"><div class="cb-head"><b>${esc(b.name || T("cb.unnamed"))}</b>
+      <span>${esc(T("cb.wr", { wr: b.wr, n: b.matches }))}</span> <span class="hint">${esc(edge)}</span></div>
+      <div class="cb-items">${items}</div></div>`;
+  }).join("");
+}
+
+// investment bonuses: what the whole build gives per item type, and how far the next step is
+function renderSpikes(sp) {
+  $("#spikes").innerHTML = !sp ? "" : ["weapon", "spirit", "vitality"].map((slot) => {
+    const x = sp[slot];
+    const next = x.next
+      ? T(x.next.at === 4800 ? "sp.next_spike" : "sp.next", { missing: x.next.missing, at: x.next.at, bonus: T("sp.b_" + slot, { n: x.next.bonus }) })
+      : T("sp.max");
+    const close = x.next && x.next.at === 4800 && x.next.missing <= 1200 ? " close" : "";
+    return `<div class="spike ${slot}${close}"><b>${esc(T("sp." + slot))}</b>
+      <span>${esc(T("sp.now", { invested: x.invested, bonus: T("sp.b_" + slot, { n: x.bonus }) }))}</span>
+      <span class="hint">${esc(next)}</span></div>`;
+  }).join("");
+}
+
 function renderUpdate(u) {
   if (u?.current) $("#app-version").textContent = `v${u.current}`;
   const show = u && (u.available || u.state === "downloading" || u.state === "installing" || u.state === "error");
@@ -176,6 +205,7 @@ function render(s) {
   const ready = o.done || LS.get("onboarded") === "1";
   renderGuide(s, ready);
   renderUpdate(s.update);
+  renderCommunity(s.recommendation ? s.community : null);
   renderSwaps(s);
   renderTimers(s);
   const st = $("#status");
@@ -202,6 +232,7 @@ function render(s) {
   $("#lane-items").innerHTML = rec.lane_build.map(itemHtml).join("");
   $("#mid-items").innerHTML = rec.full_build.mid.map(itemHtml).join("");
   $("#late-items").innerHTML = rec.full_build.late.map(itemHtml).join("");
+  renderSpikes(rec.spikes?.full);
   $("#enemy-list").innerHTML = rec.enemies.map((e) => `<div class="enemy">${heroHtml(e)}
       <div class="counters">${e.counters.map(itemHtml).join("") || '<span class="hint">${esc(T("enemies.none"))}</span>'}</div></div>`).join("");
 }

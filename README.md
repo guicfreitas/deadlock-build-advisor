@@ -102,3 +102,7 @@ All rights reserved. The code is here for reference only: you may read it and us
 Match data and stats come from [deadlock-api.com](https://deadlock-api.com), a community project. Please consider supporting them.
 
 This project is not affiliated with Valve Corporation. Deadlock and the hero and item names are Valve trademarks.
+
+## Contributing
+
+Bug reports, translations and code are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

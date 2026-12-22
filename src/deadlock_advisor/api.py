@@ -159,5 +159,14 @@ class DeadlockApi:
     def hero_counter_stats(self, **params) -> list[dict]:
         return self.analytics("/v1/analytics/hero-counter-stats", params)
 
+    def hero_build_stats(self, **params) -> list[dict]:
+        """Win rate per published build (`hero_build_id`) of a hero."""
+        return self.analytics("/v1/analytics/hero-build-stats", params)
+
+    def build(self, build_id: int) -> dict:
+        """The latest version of a published build (the `hero_build` object, {} if gone)."""
+        found = self.get("/v1/builds", {"build_id": int(build_id), "only_latest": True, "limit": 1}, ttl_s=24 * 3600)
+        return (found[0].get("hero_build") or {}) if found else {}
+
     def active_matches(self, account_id: int) -> list[dict]:
         return self.get("/v1/matches/active", {"account_id": account_id}, ttl_s=0)

@@ -78,6 +78,7 @@ EDITABLE = {
     "auto_update": (bool, True),
     "sound": (bool, True),
     "respawn_alerts": (bool, True),
+    "show_build_winrates": (bool, True),
     "language": (_language, False),
     "engine.lane_window_s": (_num(300, 900), True),
     "engine.lane_budget": (_num(1000, 12000), True),
@@ -95,6 +96,7 @@ class Config:
     overlay_alpha: float = 0.88
     auto_update: bool = True           # install new releases by itself (out of a match)
     sound: bool = True                 # beep when the build is ready to copy
+    show_build_winrates: bool = True   # card with the win rate of published builds (live)
     respawn_alerts: bool = True        # beep shortly before jungle camps / crates respawn (needs sound)
     language: str = ""                 # UI language code ("" = follow the system language)
     changelog_seen: str = ""           # id of the last "what's new" entry the player dismissed
@@ -183,7 +185,8 @@ def settings_view(cfg: Config) -> dict:
     effective = {"game_dir": cfg.game_dir, "account_id": cfg.account_id, "api_key": cfg.api_key,
                  "port": cfg.port, "overlay": cfg.overlay, "overlay_alpha": cfg.overlay_alpha,
                  "auto_update": cfg.auto_update, "sound": cfg.sound,
-                 "respawn_alerts": cfg.respawn_alerts, "language": cfg.language,
+                 "respawn_alerts": cfg.respawn_alerts, "show_build_winrates": cfg.show_build_winrates,
+                 "language": cfg.language,
                  "engine": _effective_engine(cfg)}
     return {"path": str(cfg.path),
             "user": {k: _get_path(cfg.user, k) for k in EDITABLE},
@@ -230,7 +233,7 @@ def update_settings(cfg: Config, changes: dict) -> dict:
             cfg.engine = json.loads(json.dumps(user.get("engine", {})))
         elif top == "api_key":
             cfg.api_key = value or os.environ.get("DEADLOCK_API_KEY")
-        elif top in ("auto_update", "sound", "respawn_alerts"):
+        elif top in ("auto_update", "sound", "respawn_alerts", "show_build_winrates"):
             setattr(cfg, top, value is not False)
         elif top == "account_id":
             cfg.account_id = value
@@ -253,7 +256,7 @@ def remember(cfg: Config, key: str, value) -> None:
 
 
 DEFAULTS = {"game_dir": "", "account_id": None, "api_key": None, "port": 8787, "overlay": True,
-            "overlay_alpha": 0.88, "auto_update": True, "sound": True, "respawn_alerts": True, "language": "",
+            "overlay_alpha": 0.88, "auto_update": True, "sound": True, "respawn_alerts": True, "show_build_winrates": True, "language": "",
             "engine": {"lane_window_s": 600, "lane_budget": 5600, "filters": {"min_average_badge": 71}}}
 
 

@@ -210,3 +210,7 @@ Todos os direitos reservados. O código está aqui só para consulta: você pode
 Os dados de partidas e estatísticas vêm da [deadlock-api.com](https://deadlock-api.com), um projeto da comunidade. Considere apoiá-los.
 
 Este projeto não é afiliado à Valve Corporation. Deadlock e os nomes dos heróis e itens são marcas da Valve.
+
+## Contribuindo
+
+Relatos de bug, traduções e código são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).

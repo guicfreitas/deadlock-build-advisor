@@ -7,7 +7,7 @@ import traceback
 from dataclasses import fields
 from pathlib import Path
 
-from . import counters, sound, steam, timers
+from . import community, counters, sound, steam, timers
 from .api import DeadlockApi
 from .config import Config
 from .i18n import t
@@ -17,8 +17,10 @@ from .logwatch import ConsoleLogWatcher, LogEvent
 
 
 def _lane_key(roster: Roster) -> tuple:
-    """What the lane build depends on: my hero and the enemy heroes in my lane."""
-    return roster.me.hero_id, tuple(sorted(p.hero_id for p in roster.lane_enemies))
+    """What the build depends on: my hero, the enemy heroes in my lane and the whole enemy team
+    (a hero outside my lane that changes alters the counters of the full build)."""
+    return (roster.me.hero_id, tuple(sorted(p.hero_id for p in roster.lane_enemies)),
+            tuple(sorted(p.hero_id for p in roster.enemies)))
 
 
 class AppState:
@@ -59,6 +61,7 @@ class Advisor:
         self._copied: list[int] | None = None   # item order of the build the player pasted in game
         self._announced: int | None = None      # match whose "build ready" beep already played
         self._game_start: float | None = None   # epoch of the match clock's 0:00 (from console.log)
+        self._community_gen = 0                 # newest recommendation the builds card was made for
 
     def _engine_config(self) -> EngineConfig:
         ecfg = EngineConfig()
@@ -75,6 +78,12 @@ class Advisor:
         self.engine_cfg = self._engine_config()
         self.api.api_key = self.cfg.api_key
         self.state.update(setup=self.setup_check())
+        rec = self.state.snapshot().get("recommendation")
+        if not self.cfg.show_build_winrates:
+            self._community_gen += 1
+            self.state.update(community=None)
+        elif rec and not self.state.snapshot().get("community"):
+            self._start_community(rec)
 
     @property
     def catalog(self) -> Catalog:
@@ -246,7 +255,8 @@ class Advisor:
 
         try:
             watch_roster(self.api, match_id, account, on_change,
-                         duration_s=self.lane_watch_s, should_continue=lambda: self._still_current(match_id))
+                         duration_s=self.lane_watch_s, min_players=len(roster.players),
+                         should_continue=lambda: self._still_current(match_id))
         finally:
             if self._still_current(match_id):  # done watching: whatever we have is final
                 snap = self.state.snapshot().get("roster") or {}
@@ -322,7 +332,29 @@ class Advisor:
         if match_id is None or self._still_current(match_id):
             self.state.update(status="ready", recommendation=rec,
                               message=t("msg.ready", hero=rec["hero"]["name"]))
+            self.state.update(community=None)
+            if self.cfg.show_build_winrates:
+                self._start_community(rec)
         return rec
+
+    def _start_community(self, rec: dict) -> None:
+        """Published builds of this hero and their win rates, a few seconds after the build
+        itself (it is extra information: the page must not wait for it)."""
+        self._community_gen += 1
+        threading.Thread(target=self._community_job, args=(self._community_gen, rec),
+                         daemon=True, name="community-builds").start()
+
+    def _community_job(self, gen: int, rec: dict) -> None:
+        try:
+            cat = self.catalog
+            builds = community.top_builds(self.api, rec["hero"]["id"], self.engine_cfg.filters, set(cat.items))
+            views = {i: cat.bare_item_view(i) for b in builds for i in b["items"]}
+            result = community.annotate(builds, rec, views)
+        except Exception:  # noqa: BLE001 - optional card: stay quiet if the API is unhappy
+            traceback.print_exc()
+            return
+        if gen == self._community_gen and self.cfg.show_build_winrates:
+            self.state.update(community=result)
 
     def compute_manual(self, hero_id: int, enemies: list[int], lane_enemies: list[int]) -> dict:
         with self._job_lock:
