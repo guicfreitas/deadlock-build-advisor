@@ -253,5 +253,9 @@
   "why.lane_lift": "{lift}% de win rate contra a sua lane",
   "why.team_lift": "{lift}% de win rate contra este time",
   "item.sell": "vender depois da lane",
-  "item.sell_title": "Os jogadores costumam vender este item quando a lane acaba, para liberar um espaço."
+  "item.sell_title": "Os jogadores costumam vender este item quando a lane acaba, para liberar um espaço.",
+  "cl.title": "Novidades",
+  "cl.ok": "Entendi",
+  "cl.bot_match": "Partidas contra bots agora funcionam: o app não confunde mais com Briga de rua e monta a build do seu herói normalmente.",
+  "cl.changelog": "Um card como este mostra o que mudou depois de cada atualização."
 }

@@ -378,8 +378,24 @@ async function setupFeedback() {
     `<a class="btn ghost" target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join("");
 }
 
+// ---------- what's new: a card until the player dismisses it ----------
+async function setupChangelog() {
+  let c;
+  try { c = await (await fetch("/api/changelog")).json(); } catch { return; }
+  if (!c || !c.entries?.length) return;
+  $("#cl-version").textContent = `v${c.version}`;
+  $("#cl-body").innerHTML = c.entries.map((e) =>
+    `<div class="cl-date">${esc(e.id.slice(0, 10))}</div><ul>${e.items.map((i) => `<li>${esc(T("cl." + i))}</li>`).join("")}</ul>`).join("");
+  $("#changelog").classList.remove("hidden");
+}
+$("#cl-ok").addEventListener("click", () => {
+  $("#changelog").classList.add("hidden");
+  fetch("/api/changelog/seen", { method: "POST" }).catch(() => {});
+});
+
 (async () => {
   await loadI18n();
+  setupChangelog();
   $("#status-msg").textContent = T("status.connecting");
   poll();
   setupManual();

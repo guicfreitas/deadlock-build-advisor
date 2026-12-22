@@ -9,7 +9,7 @@ from importlib import resources
 from urllib.parse import urlparse
 
 from . import clipboard, config, gamebuild
-from . import about, i18n
+from . import about, changelog, i18n
 from .app import Advisor
 from .i18n import t
 
@@ -54,6 +54,8 @@ def make_handler(advisor: Advisor):
             if path == "/api/i18n":
                 return self._json({"lang": i18n.current(), "strings": i18n.strings(),
                                    "languages": [{"code": c, "name": n[0]} for c, n in i18n.LANGUAGES.items()]})
+            if path == "/api/changelog":
+                return self._json(changelog.pending(advisor.cfg))
             if path == "/api/about":
                 return self._json(about.info(advisor.cfg))
             if path == "/api/heroes":
@@ -103,6 +105,9 @@ def make_handler(advisor: Advisor):
                     advisor.reload_settings()
                 return self._json(result | {"settings": config.settings_view(advisor.cfg)},
                                   400 if result["errors"] else 200)
+            if path == "/api/changelog/seen":
+                changelog.mark_seen(advisor.cfg)
+                return self._json({"ok": True})
             if path == "/api/update":
                 if not advisor.updater:
                     return self._json({"error": t("err.update_unavailable")}, 409)

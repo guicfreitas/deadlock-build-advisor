@@ -77,3 +77,17 @@ def test_relay_status_is_translated():
     msg = "Broadcast relay not ready yet (attempt 4: Valve relay: Broadcast not ready), retrying..."
     assert "Valve" in status_text(msg) and "attempt" not in status_text(msg)
     assert "relay" not in status_text("Spectating match 1 (relay)").lower()
+
+
+def test_bot_match_keeps_bots_and_is_not_street_brawl():
+    # issue #1: bots have m_steamID 0, were dropped, and 1-2 humans looked like a 4v4
+    base = 76561197960265728
+    rows = [{"m_steamID": base + ME, "m_iTeamNum": 2, "m_nAssignedLane": 1,
+             "m_bLaneSwapLocked": True, "hero_id": 6}]
+    for i in range(11):
+        rows.append({"m_steamID": 0, "m_iTeamNum": 2 + (i + 1) % 2, "m_nAssignedLane": (1, 4, 6)[i % 3],
+                     "m_bLaneSwapLocked": True, "hero_id": 10 + i})
+    r = roster_from_broadcast(FakeApi(rows), 1, ME, settle_s=0)
+    assert len(r.players) == 12 and r.game_mode == "normal"
+    assert len({p.account_id for p in r.players}) == 12
+    assert r.me.account_id == ME

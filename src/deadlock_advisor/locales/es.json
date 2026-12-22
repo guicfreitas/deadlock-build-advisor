@@ -253,5 +253,9 @@
   "why.lane_lift": "{lift}% de victorias contra tu línea",
   "why.team_lift": "{lift}% de victorias contra este equipo",
   "item.sell": "vender tras la línea",
-  "item.sell_title": "Los jugadores suelen vender este objeto cuando acaba la línea, para liberar un hueco."
+  "item.sell_title": "Los jugadores suelen vender este objeto cuando acaba la línea, para liberar un hueco.",
+  "cl.title": "Novedades",
+  "cl.ok": "Entendido",
+  "cl.bot_match": "Las partidas contra bots ya funcionan: la app ya no las confunde con Street Brawl y arma la build de tu héroe como siempre.",
+  "cl.changelog": "Una tarjeta como esta te cuenta qué cambió después de cada actualización."
 }
