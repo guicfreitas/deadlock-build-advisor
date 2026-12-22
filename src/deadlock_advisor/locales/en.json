@@ -253,5 +253,9 @@
   "why.lane_lift": "{lift}% win rate vs your lane",
   "why.team_lift": "{lift}% win rate vs this team",
   "item.sell": "sell after lane",
-  "item.sell_title": "Players usually sell this once the lane is over, to free a slot."
+  "item.sell_title": "Players usually sell this once the lane is over, to free a slot.",
+  "cl.title": "What's new",
+  "cl.ok": "Got it",
+  "cl.bot_match": "Bot matches work now: the app no longer mistakes them for Street Brawl and builds for your hero as usual.",
+  "cl.changelog": "A card like this one tells you what changed after each update."
 }

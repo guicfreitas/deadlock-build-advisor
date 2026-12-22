@@ -97,6 +97,7 @@ class Config:
     sound: bool = True                 # beep when the build is ready to copy
     respawn_alerts: bool = True        # beep shortly before jungle camps / crates respawn (needs sound)
     language: str = ""                 # UI language code ("" = follow the system language)
+    changelog_seen: str = ""           # id of the last "what's new" entry the player dismissed
     update_repo: str = "guicfreitas/deadlock-build-advisor"  # GitHub repo whose releases we follow
     cache_dir: str = str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "deadlock-advisor" / "cache")
     engine: dict = field(default_factory=dict)  # overrides for EngineConfig (see engine.py)
@@ -235,6 +236,20 @@ def update_settings(cfg: Config, changes: dict) -> dict:
             cfg.account_id = value
             cfg.detect_account_id()
     return {"saved": list(clean), "restart": restart, "errors": {}}
+
+
+def remember(cfg: Config, key: str, value) -> None:
+    """Save app state that is not a setting (no validation, no settings screen)."""
+    user = dict(cfg.user)
+    user[key] = value
+    try:
+        cfg.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cfg.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(user, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(cfg.path)
+        cfg.user = user
+    except OSError:
+        pass  # worst case the card shows again next time
 
 
 DEFAULTS = {"game_dir": "", "account_id": None, "api_key": None, "port": 8787, "overlay": True,

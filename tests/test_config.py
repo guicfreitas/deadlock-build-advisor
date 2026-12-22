@@ -42,3 +42,14 @@ def test_broken_file_does_not_crash(tmp_path):
     assert cfg.port == 8787
     view = config.settings_view(cfg)
     assert view["effective"]["port"] == 8787 and view["user"]["port"] is None
+
+
+def test_changelog_card_shows_until_dismissed(tmp_path):
+    from deadlock_advisor import changelog
+    from deadlock_advisor.config import Config, load_config
+    cfg = Config(path=tmp_path / "config.json")
+    first = changelog.pending(cfg)
+    assert first and len(first["entries"]) == 1       # nothing remembered: just the latest
+    changelog.mark_seen(cfg)
+    assert changelog.pending(cfg) is None
+    assert changelog.pending(load_config(tmp_path / "config.json")) is None   # survives a restart

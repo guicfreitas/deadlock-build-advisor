@@ -58,3 +58,12 @@ def test_api_language_follows_the_ui_language():
     finally:
         i18n.set_language("en")
     assert i18n.api_language() == "english"
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_every_changelog_item_is_translated(code):
+    from deadlock_advisor import changelog
+    strings = _strings(code)
+    for entry in changelog.ENTRIES:
+        for item in entry["items"]:
+            assert f"cl.{item}" in strings, (code, item)

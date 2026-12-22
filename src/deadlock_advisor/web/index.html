@@ -21,6 +21,12 @@
       <span id="update-msg"></span>
       <button id="update-go" class="hidden" data-i18n="update.now"></button>
     </section>
+    <!-- what changed since the player last looked; dismissed once, remembered by the app -->
+    <section id="changelog" class="card changelog hidden">
+      <div class="cl-head"><b data-i18n="cl.title"></b> <span id="cl-version" class="app-version"></span></div>
+      <div id="cl-body"></div>
+      <button id="cl-ok" class="ghost" data-i18n="cl.ok"></button>
+    </section>
     <!-- first run: one step at a time, each one checks itself -->
     <section id="onboard" class="card onboard hidden">
       <span class="eyebrow" data-i18n="onb.eyebrow"></span>

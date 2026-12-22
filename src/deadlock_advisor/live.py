@@ -151,16 +151,28 @@ def status_text(msg: str) -> str:
     return t("live.connecting")
 
 
+def _account_of(data: dict) -> int | None:
+    """account_id of a controller row. Bots have no Steam account (m_steamID is 0), so they get
+    a negative id made of team and hero: stable between reads, and a hero is unique in a team."""
+    hero = int(data.get("hero_id") or 0)
+    if not hero:
+        return None
+    sid = int(data.get("m_steamID") or 0)
+    if sid > STEAM64_BASE:
+        return sid - STEAM64_BASE
+    return -(int(data.get("m_iTeamNum") or 0) * 10000 + hero)
+
+
 def _row_to_player(data) -> Player | None:
     """One CCitadelPlayerController row -> Player (teams 2/3 mapped to the stats API's 0/1)."""
     if not isinstance(data, dict) or "m_steamID" not in data:
         return None
-    sid = int(data["m_steamID"] or 0)
-    if sid <= STEAM64_BASE or not data.get("hero_id"):
+    account = _account_of(data)
+    if account is None:
         return None
     team = int(data["m_iTeamNum"])
     lane = data.get("m_nAssignedLane")
-    return Player(sid - STEAM64_BASE, int(data["hero_id"]), team - 2 if team >= 2 else team,
+    return Player(account, int(data["hero_id"]), team - 2 if team >= 2 else team,
                   int(lane) if lane else None, bool(data.get("m_bLaneSwapLocked")))
 
 
@@ -249,7 +261,8 @@ def fetch_roster(api: DeadlockApi, match_id: int, account_id: int,
 # m_vecUpgrades is List(Binary): one 8-byte blob per item, the item id as little-endian
 # uint32 in the first 4 bytes (the other 4 were always zero). Verified on a live match.
 ITEMS_SQL = (
-    'SELECT "m_steamID", "m_PlayerDataGlobal__m_vecUpgrades" AS upgrades '
+    'SELECT "m_steamID", "m_iTeamNum", "m_PlayerDataGlobal__m_nHeroID" AS hero_id, '
+    '"m_PlayerDataGlobal__m_vecUpgrades" AS upgrades '
     "FROM CCitadelPlayerController "
     'WHERE "m_PlayerDataGlobal__m_nHeroID" > 0'
 )
@@ -285,9 +298,9 @@ def snapshot_items(api: DeadlockApi, match_id: int, players: int = 12,
         if event == "end" or time.time() - start > timeout_s:
             break
         if isinstance(data, dict) and "upgrades" in data:
-            sid = int(data.get("m_steamID") or 0)
-            if sid > STEAM64_BASE:
-                seen[sid - STEAM64_BASE] = decode_upgrades(data["upgrades"])
+            account = _account_of(data)
+            if account is not None:
+                seen[account] = decode_upgrades(data["upgrades"])
             if len(seen) >= players:
                 break
     return seen
